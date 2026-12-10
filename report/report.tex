@@ -1,0 +1,76 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+\begin{document}
+\title{Performance Evaluation of Segment Routing Flexible Algorithm (Flex-Algo)}
+\author{\IEEEauthorblockN{[ADD STUDENT NAME 1]}
+\IEEEauthorblockA{BRAC University ([ADD STUDENT ID 1])\\[ADD EMAIL 1]} \and \IEEEauthorblockN{[ADD STUDENT NAME 2 (OR REMOVE IF SOLO)]}
+\IEEEauthorblockA{BRAC University ([ADD STUDENT ID 2])\\[ADD EMAIL 2]}}
+\maketitle
+
+\begin{abstract}
+Segment Routing Flexible Algorithm (Flex-Algo, RFC 9350) enables an IGP domain to compute multiple constraint-based, metric-specific shortest-path topologies identified by single Prefix Segment Identifiers (SIDs). This report presents an independent Python discrete-model simulator evaluating Flex-Algo across 15 random Waxman-style networks (baseline $N=20$) while varying algorithm count (1, 2, 4), link-colour exclusion strictness (5\%, 15\%, 30\%), and partial router deployment (50\%, 75\%, 100\%). Results show that delay-optimizing Algo 128 reduces mean path delay by 21.14\% $\pm$ 3.29\% at 0\% exclusion and 11.16\% $\pm$ 5.31\% at 15\% exclusion, at an IGP-cost penalty and linear per-router LFIB growth (+17.51 prefix entries per added Flex-Algo). Conversely, partial deployment (50\%) and high exclusion (30\%) severely fragment Flex-Algo sub-topologies, dropping Algo-128 network-wide reachability to 12.84\%. Bonus evaluations show Flex-Algo saves 0.91 SIDs per path on average compared to strict Algo-0 segment lists and experiences heightened single-link failure sensitivity under partial deployment.
+\end{abstract}
+
+\section{Introduction}
+Modern transport networks carry heterogeneous traffic classes with conflicting path objectives: real-time control and voice flows require minimum propagation delay, whereas bulk traffic prefers IGP-cost-optimal paths or avoids high-risk administrative link groups \cite{rfc8402,rfc8660}. Traditional MPLS Traffic Engineering relies on stateful RSVP-TE signalling, whereas SR-TE stacks long lists of Node-SIDs and Adjacency-SIDs that strain hardware Maximum SID Depth (MSD). Segment Routing Flexible Algorithm (Flex-Algo) \cite{rfc9350} eliminates per-flow signalling and deep label stacks by letting the IGP compute separate shortest-path trees per Flexible Algorithm Definition (FAD). However, each Flex-Algo imposes additional Shortest Path First (SPF) computations, extra Label Forwarding Information Base (LFIB) state, and potential topology partitioning under strict link exclusions or partial deployment.
+
+\section{Background and Flex-Algo Principles}
+Under RFC 9350 \cite{rfc9350,rfc8665,rfc8667}, each Flex-Algo (IDs 128--255) binds a metric type (IGP cost, TE metric, or min-delay) and constraints (e.g., exclude-any administrative colour). Every participating router advertises a per-algorithm Prefix-SID inside the Segment Routing Global Block (SRGB) and executes a dedicated topology-pruning step followed by SPF. Crucially, routers that do not advertise support for algorithm $k$ are excluded from algorithm $k$'s computation together with all incident links, potentially disconnecting participating islands even when the underlying Algorithm-0 IGP topology remains connected.
+
+\section{Methodology and Simulator Architecture}
+The simulator is implemented in Python 3 using NumPy \cite{harris2020numpy}, Pandas \cite{mckinney2010pandas}, Matplotlib \cite{hunter2007matplotlib}, SciPy \cite{virtanen2020scipy}, and NetworkX \cite{hagberg2008networkx}. To satisfy course compliance strictly (Section~III-D), NetworkX is imported exclusively in \texttt{spf.py} for \texttt{nx.single\_source\_dijkstra} on already-pruned subgraphs; Waxman topology generation \cite{waxman1988routing}, BFS connectivity, FAD pruning, SRGB SID allocation, LFIB/SPF counting, and bonus analyses are entirely custom-coded.
+
+\begin{table}[htbp]\centering\caption{Baseline Simulation Parameters (T1)}
+\input{tables/t1.tex}\end{table}
+\begin{table}[htbp]\centering\caption{Flexible Algorithm Definitions (T2)}
+\input{tables/t2.tex}\end{table}
+\begin{table}[htbp]\centering\caption{Hand-Checkable 6-Node Validation (0->3)}
+\input{tables/val.tex}\end{table}
+
+\section{Experimental Results}
+Tables T3--T6 and Figures 1--9 summarize all 15-seed experiments (mean $\pm$ 95\% Student-$t$ confidence intervals).
+\begin{table}[htbp]\centering\caption{Delay Reduction Across Sweeps (T3)}
+\input{tables/t3.tex}\end{table}
+\begin{table}[htbp]\centering\caption{Reachability Across Sweeps (T4)}
+\input{tables/t4.tex}\end{table}
+\begin{table}[htbp]\centering\caption{Router LFIB and SPF State Growth (T5)}
+\input{tables/t5.tex}\end{table}
+\begin{table}[htbp]\centering\caption{Bonus B1 (SIDs Saved) and B2 (Link Failures) (T6)}
+\input{tables/t6.tex}\end{table}
+
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\columnwidth]{../figures/fig1_example_topology.pdf}\caption{Example SR-MPLS topology (F1).}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\columnwidth]{../figures/fig2_delay_reduction.pdf}\caption{Delay reduction sweeps (F2).}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\columnwidth]{../figures/fig3_reachability_vs_support.pdf}\caption{Reachability vs. partial deployment (F3).}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\columnwidth]{../figures/fig4_reachability_vs_strictness.pdf}\caption{Reachability vs. exclusion strictness (F4).}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\columnwidth]{../figures/fig5_lfib_vs_algos.pdf}\caption{LFIB entries per router vs. Flex-Algos (F5).}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=0.95\columnwidth]{../figures/fig6_spf_vs_algos.pdf}\caption{SPF computations per router vs. Flex-Algos (F6).}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\columnwidth]{../figures/fig7_delay_distribution.pdf}\caption{Baseline delay-reduction distribution (F7).}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\columnwidth]{../figures/fig8_reachability_heatmap.pdf}\caption{Reachability heatmap (F8).}\end{figure}
+\begin{figure}[htbp]\centering\includegraphics[width=0.98\columnwidth]{../figures/fig9_bonus_analysis.pdf}\caption{Bonus B1 and B2 results (F9).}\end{figure}
+
+\section{Analysis of Observed Trends}
+\textbf{1) Delay-Metric vs. IGP-Cost Flex-Algos:} At 0\% exclusion, Algo 128 cuts mean path delay by 21.14\% (6.73 ms, from 21.33 ms in Algo 0) at a +52.2\% IGP-cost penalty. In contrast, IGP-cost Flex-Algos (129, 131) yield 0.00\% delay gain at 0\% exclusion and degrade delay monotonically as links are excluded (-14.57\% at 15\%, -26.48\% at 30\%).
+
+\textbf{2) Tail Inversion Under Strict Exclusion:} At 30\% exclusion, Algo 128's mean relative delay reduction turns slightly negative (-7.44\%) even though mean absolute delay remains 2.46 ms lower than Algo 0, because short 1-hop red links force large relative detours.
+
+\textbf{3) Partition Effects:} At 100\% support, Algo 128 participant reachability drops from 100\% (5\% excl.) to 92.18\% (1.67 components) at 15\% and 92.74\% at 30\%. At 50\% router support (15\% excl.), participant reachability falls to 54.22\% and network-wide reachability plunges to 12.84\%.
+
+\textbf{4) Linear Router State Scaling:} Prefix-SID LFIB grows from 19.0 (Algo 0) to 36.51 (1 Flex), 54.03 (2 Flex), and 90.05 (4 Flex), adding ~17.51 entries per Flex-Algo (+3.8 constant Adjacency-SIDs). SPF runs grow strictly as $1 + \#\text{supported Flex-Algos}$ (1 $\rightarrow$ 5).
+
+\section{Engineering Recommendations}
+On our 20-router networks at 50\% support and 15\% exclusion, Algo 128 reached 54.22\% of ordered pairs among participating routers and 12.84\% across all routers. Check that the intended endpoints remain connected after pruning. Compare delay on reachable pairs before adding a plane. Each router runs SPF once per supported algorithm. We tested 1, 2 and 4 additional algorithms. Starting with one to three useful planes is engineering judgment; the experiment did not establish an optimal count.
+
+\section{Bonus Extensions}
+\textbf{B1 (Segment-List Compression):} Algo 128 requires 1.91 Algo-0 SIDs/path on average at 15\% exclusion (max 6, 60.5\% multi-SID), saving 0.91 SIDs/path (1.12 at 30\% exclusion). \textbf{B2 (Single-Link Failures):} Mean participant reachability loss is 0.55 pp at 100\% support (vs. 0.52 pp in Algo 0), rising to 2.1 pp mean and 23.41 pp worst-case at 50\% support. \textbf{B3 (Topology Zoo GML Loader):} Probing \url{https://topology-zoo.org/files/Abilene.gml} timed out; validated on an offline 11-node synthetic GML fixture (100.0\% reachability, -17.07\% delay delta).
+
+\section{Limitations and Future Work}
+We evaluate static steady-state SPF over 20-node synthetic Waxman graphs with uniform random partial deployment and without TI-LFA or dynamic traffic matrices. Future work will model clustered deployment and cached WAN corpora.
+
+\section{Conclusion and LLM Assistance Credit}
+Flex-Algo achieves 11--21\% delay reduction under $\le$15\% exclusion and saves ~0.91--1.12 SIDs/path with linear state overhead (~17.51 LFIB entries and 1 SPF per Flex-Algo). Google Gemini / Antigravity assisted with code scaffolding, test design, plotting and report formatting. OpenAI Codex assisted with the final implementation audit, input validation and submission packaging repairs, and verification of reproduced results. GitHub: \url{[ADD GITHUB REPOSITORY URL]}.
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

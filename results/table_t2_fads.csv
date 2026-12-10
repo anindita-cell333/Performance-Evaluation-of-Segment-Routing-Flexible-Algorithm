@@ -1,0 +1,6 @@
+algo_id,name,metric_type,exclude_colors,srgb_start,description
+0,Algo 0 (Default IGP),igp_cost,none,16000,Default shortest-IGP-cost SPF across all routers and links.
+128,"Algo 128 (Min-Delay, Excl. Red)",delay,red,16020,Minimum-delay SPF excluding red links.
+129,"Algo 129 (Min-IGP, Excl. Red)",igp_cost,red,16040,Minimum-IGP-cost SPF excluding red links.
+130,"Algo 130 (Min-Delay, Excl. Blue)",delay,blue,16060,Minimum-delay SPF excluding blue links.
+131,"Algo 131 (Min-IGP, Excl. Blue)",igp_cost,blue,16080,Minimum-IGP-cost SPF excluding blue links.

@@ -1,0 +1,14 @@
+\begin{tabular}{lll}
+\hline
+Parameter & Baseline Value & Modeling Justification \\
+\hline
+Number of routers (N) & 20 & Waxman geometric placement on [0,1]^2 \\
+Links per topology |E| & 38.0 & Mean degree 3.80 \\
+IGP link cost range & 1 to 50 & Uniform integer per link \\
+Link delay range & ~1 to 25 ms & Euclidean distance x jitter [0.65, 1.55] \\
+Baseline Flex-Algos & 2 (+ Algo 0) & Algo 128 (delay), Algo 129 (IGP) \\
+Baseline excluded links & 15\% & Disjoint red and blue sets \\
+Baseline router support & 100\% & All routers support Algo 0 \\
+Seeds per setting & 15 & Master seed 20260705, t-95\% CI \\
+\hline
+\end{tabular}

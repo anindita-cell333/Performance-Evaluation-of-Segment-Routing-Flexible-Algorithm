@@ -1,0 +1,4 @@
+algo_id,metric_type,num_participants,reachable_pairs,reachability_participants_pct,reachability_network_pct,path_0_to_3,path_0_to_3_cost,path_0_to_3_delay_ms,router0_sid,router0_prefix_lfib,router5_prefix_lfib,router0_total_spf_runs,router5_total_spf_runs
+0,igp_cost,6,30,100.000000,100.000000,0->5->3,4,2.000000,16000,5,5,3,2
+128,delay,5,20,100.000000,66.666667,0->4->3,20,4.000000,16006,4,0,3,2
+129,igp_cost,6,30,100.000000,100.000000,0->1->2->3,6,30.000000,16012,5,5,3,2

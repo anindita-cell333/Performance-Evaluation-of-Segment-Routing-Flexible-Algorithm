@@ -1,0 +1,14 @@
+# Student / Group Metadata for IEEE Report and Slides
+# Replace bracketed placeholders before final submission.
+title: "Performance Evaluation of Segment Routing Flexible Algorithm (Flex-Algo)"
+course: "CSE705: Computer Communication and Networks"
+institution: "BRAC University"
+authors:
+  - name: "[ADD STUDENT NAME 1]"
+    id: "[ADD STUDENT ID 1]"
+    email: "[ADD EMAIL 1]"
+  - name: "[ADD STUDENT NAME 2 (OR REMOVE IF SOLO)]"
+    id: "[ADD STUDENT ID 2]"
+    email: "[ADD EMAIL 2]"
+github_url: "[ADD GITHUB REPOSITORY URL]"
+date: "December 2026"
